@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Applications | Job Application Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Job Applications</h1>
+        <p class="subtitle">Track every role you have applied for in one place.</p>
+    </div>
+    <a href="{{ url_for('add_application') }}" class="btn btn-primary">+ Add Application</a>
+</div>
+
+<form method="GET" action="{{ url_for('index') }}" class="card filter-bar">
+    <div class="filter-group filter-search">
+        <label for="q" class="sr-only">Search by company</label>
+        <input type="search"
+               id="q"
+               name="q"
+               value="{{ search_query }}"
+               placeholder="Search by company name...">
+    </div>
+
+    <div class="filter-group filter-status">
+        <label for="status-filter" class="sr-only">Filter by status</label>
+        <select id="status-filter" name="status">
+            <option value="">All Statuses</option>
+            {% for status in statuses %}
+                <option value="{{ status }}" {% if status_filter == status %}selected{% endif %}>
+                    {{ status }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="filter-actions">
+        <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+        {% if search_query or status_filter %}
+            <a href="{{ url_for('index') }}" class="btn btn-secondary btn-sm">Clear</a>
+        {% endif %}
+    </div>
+</form>
+
+{% if applications %}
+    <div class="card table-card">
+        <div class="table-responsive">
+            <table class="app-table">
+                <thead>
+                    <tr>
+                        <th>Company</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Applied</th>
+                        <th>Follow-up</th>
+                        <th>Job Link</th>
+                        <th>Notes</th>
+                        <th class="actions-col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in applications %}
+                        <tr>
+                            <td class="company-cell">{{ item.company }}</td>
+                            <td>{{ item.role }}</td>
+                            <td>
+                                <form method="POST"
+                                      action="{{ url_for('update_status', app_id=item.id) }}"
+                                      class="status-form">
+                                    <input type="hidden" name="q" value="{{ search_query }}">
+                                    <input type="hidden" name="status_filter" value="{{ status_filter }}">
+                                    <select name="status"
+                                            aria-label="Change status for {{ item.company }}"
+                                            class="status-select badge-{{ item.status|lower }}"
+                                            onchange="this.form.submit()">
+                                        {% for status in statuses %}
+                                            <option value="{{ status }}" {% if item.status == status %}selected{% endif %}>
+                                                {{ status }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </form>
+                            </td>
+                            <td>{{ item.applied_date.strftime('%Y-%m-%d') if item.applied_date else '—' }}</td>
+                            <td>{{ item.follow_up_date.strftime('%Y-%m-%d') if item.follow_up_date else '—' }}</td>
+                            <td>
+                                {% if item.job_link %}
+                                    <a href="{{ item.job_link }}" target="_blank" rel="noopener noreferrer" class="text-link">View Post</a>
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                            <td class="notes-cell" title="{{ item.notes or '' }}">
+                                {{ item.notes if item.notes else '—' }}
+                            </td>
+                            <td class="actions-cell">
+                                <a href="{{ url_for('edit_application', app_id=item.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+                                <form method="POST"
+                                      action="{{ url_for('delete_application', app_id=item.id) }}"
+                                      class="inline-form"
+                                      onsubmit="return confirm('Delete application for {{ item.company }}?');">
+                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% elif search_query or status_filter %}
+    <div class="card empty-state">
+        <h2>No matching applications</h2>
+        <p>Try clearing your search or choosing a different status filter.</p>
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">Reset Filters</a>
+    </div>
+{% else %}
+    <div class="card empty-state">
+        <h2>No applications yet</h2>
+        <p>Start tracking your job search by adding your first application.</p>
+        <a href="{{ url_for('add_application') }}" class="btn btn-primary">+ Add Your First Application</a>
+    </div>
+{% endif %}
+{% endblock %}

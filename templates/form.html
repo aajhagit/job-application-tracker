@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit Application' if is_edit else 'Add Application' }} | Job Application Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>{{ 'Edit Application' if is_edit else 'Add New Application' }}</h1>
+        <p class="subtitle">
+            {{ 'Update the details of your job application.' if is_edit else 'Enter the details of the role you applied to.' }}
+        </p>
+    </div>
+    <a href="{{ url_for('index') }}" class="btn btn-secondary">Back to List</a>
+</div>
+
+<div class="card form-card">
+    <form method="POST" class="app-form" novalidate>
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="company">Company <span class="required">*</span></label>
+                <input type="text"
+                       id="company"
+                       name="company"
+                       value="{{ form_values.company }}"
+                       placeholder="e.g. Acme Corp"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="role">Role <span class="required">*</span></label>
+                <input type="text"
+                       id="role"
+                       name="role"
+                       value="{{ form_values.role }}"
+                       placeholder="e.g. Junior Backend Developer"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="status">Status</label>
+                <select id="status" name="status">
+                    {% for status in statuses %}
+                        <option value="{{ status }}" {% if form_values.status == status %}selected{% endif %}>
+                            {{ status }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="applied_date">Applied Date</label>
+                <input type="date"
+                       id="applied_date"
+                       name="applied_date"
+                       value="{{ form_values.applied_date }}">
+            </div>
+
+            <div class="form-group">
+                <label for="follow_up_date">Follow-up Date</label>
+                <input type="date"
+                       id="follow_up_date"
+                       name="follow_up_date"
+                       value="{{ form_values.follow_up_date }}">
+            </div>
+
+            <div class="form-group">
+                <label for="job_link">Job Link</label>
+                <input type="url"
+                       id="job_link"
+                       name="job_link"
+                       value="{{ form_values.job_link }}"
+                       placeholder="https://company.com/careers/job-id">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="notes">Notes</label>
+            <textarea id="notes"
+                      name="notes"
+                      rows="4"
+                      placeholder="Recruiter name, interview details, salary range, etc.">{{ form_values.notes }}</textarea>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                {{ 'Update Application' if is_edit else 'Save Application' }}
+            </button>
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

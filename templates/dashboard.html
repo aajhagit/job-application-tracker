@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Job Application Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Dashboard</h1>
+        <p class="subtitle">Overview of your application progress and upcoming follow-ups.</p>
+    </div>
+    <div class="header-actions">
+        <form method="POST" action="{{ url_for('send_test_email') }}" class="inline-form">
+            <button type="submit" class="btn btn-secondary">Send Test Email</button>
+        </form>
+        <a href="{{ url_for('add_application') }}" class="btn btn-primary">+ Add Application</a>
+    </div>
+</div>
+
+<section class="stats-grid">
+    <div class="card stat-card">
+        <span class="stat-label">Total Applications</span>
+        <span class="stat-value">{{ total_count }}</span>
+    </div>
+    <div class="card stat-card stat-applied">
+        <span class="stat-label">Applied</span>
+        <span class="stat-value">{{ counts["Applied"] }}</span>
+    </div>
+    <div class="card stat-card stat-interview">
+        <span class="stat-label">Interview</span>
+        <span class="stat-value">{{ counts["Interview"] }}</span>
+    </div>
+    <div class="card stat-card stat-rejected">
+        <span class="stat-label">Rejected</span>
+        <span class="stat-value">{{ counts["Rejected"] }}</span>
+    </div>
+    <div class="card stat-card stat-offer">
+        <span class="stat-label">Offer</span>
+        <span class="stat-value">{{ counts["Offer"] }}</span>
+    </div>
+</section>
+
+<section class="dashboard-section">
+    <div class="section-header">
+        <h2>Follow-ups Due Today or Overdue</h2>
+        <span class="muted-count">{{ due_follow_ups|length }} pending</span>
+    </div>
+
+    {% if due_follow_ups %}
+        <div class="card table-card">
+            <div class="table-responsive">
+                <table class="app-table">
+                    <thead>
+                        <tr>
+                            <th>Company</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Follow-up Date</th>
+                            <th>Urgency</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in due_follow_ups %}
+                            <tr>
+                                <td class="company-cell">{{ item.company }}</td>
+                                <td>{{ item.role }}</td>
+                                <td>
+                                    <span class="badge badge-{{ item.status|lower }}">{{ item.status }}</span>
+                                </td>
+                                <td>{{ item.follow_up_date.strftime('%Y-%m-%d') }}</td>
+                                <td>
+                                    {% if item.follow_up_date < today %}
+                                        <span class="badge badge-overdue">Overdue</span>
+                                    {% else %}
+                                        <span class="badge badge-due-today">Due Today</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('edit_application', app_id=item.id) }}" class="btn btn-secondary btn-sm">Update</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% else %}
+        <div class="card empty-state">
+            <h2>All caught up</h2>
+            <p>You have no follow-ups due today or overdue.</p>
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">View All Applications</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
