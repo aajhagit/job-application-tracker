@@ -4,7 +4,7 @@ A clean, full-stack web application built with **Python Flask** and **PostgreSQL
 
 ## Live Demo
 
-- **Live App:** `[Add your Vercel deployment URL here]`
+- **Live App:** https://job-application-tracker-eta-sand.vercel.app
 
 ## Screenshots
 
