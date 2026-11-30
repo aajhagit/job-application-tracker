@@ -9,6 +9,9 @@ venv/
 *.db
 instance/
 
+# Vercel local project metadata
+.vercel/
+
 # Python cache files
 __pycache__/
 *.pyc
